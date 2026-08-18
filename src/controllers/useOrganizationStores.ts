@@ -3,8 +3,8 @@ import i18n from '../config/i18n';
 
 import type { Organization } from '../models/organization';
 import type { Store } from '../models/store';
-import { organizationService } from '../services/organizationService';
-import { storeService } from '../services/storeService';
+import * as organizationService from '../repositories/firebase/organizations';
+import * as storeService from '../repositories/firebase/stores';
 import { useToast } from '../app/context/ToastContext';
 
 type OrganizationStoresStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
@@ -40,8 +40,8 @@ export const useOrganizationStores = (organizationId: string | null) => {
 
       try {
         const [organizationData, storesData] = await Promise.all([
-          organizationService.getDetail(organizationId),
-          storeService.listSummary(organizationId),
+          organizationService.getOrganizationDetail(organizationId),
+          storeService.listStoresSummary(organizationId),
         ]);
 
         if (!isSubscribed) {

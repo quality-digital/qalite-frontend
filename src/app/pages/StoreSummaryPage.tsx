@@ -18,8 +18,8 @@ import type {
   StoreSuite,
   StoreSuiteInput,
 } from '../../models/store';
-import { organizationService } from '../../services/organizationService';
-import { storeService } from '../../services/storeService';
+import * as organizationService from '../../repositories/firebase/organizations';
+import * as storeService from '../../repositories/firebase/stores';
 import { useAuth } from '../../controllers/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useOrganizationBranding } from '../context/OrganizationBrandingContext';
@@ -599,7 +599,7 @@ export const StoreSummaryPage = () => {
         setIsLoadingStore(true);
         setIsLoadingScenarios(true);
 
-        const data = await storeService.getDetail(storeId);
+        const data = await storeService.getStoreDetail(storeId);
 
         if (!data) {
           showToast({ type: 'error', message: t('storeSummary.storeNotFound') });
@@ -615,7 +615,9 @@ export const StoreSummaryPage = () => {
 
         setStore(data);
 
-        const organizationData = await organizationService.getDetail(data.organizationId);
+        const organizationData = await organizationService.getOrganizationDetail(
+          data.organizationId,
+        );
 
         if (organizationData) {
           setOrganization(organizationData);
@@ -690,7 +692,7 @@ export const StoreSummaryPage = () => {
 
     try {
       setIsUpdatingStore(true);
-      const updated = await storeService.update(store.id, {
+      const updated = await storeService.updateStore(store.id, {
         name: trimmedName,
         site: trimmedSite,
         stage: storeSettings.stage,
@@ -726,7 +728,7 @@ export const StoreSummaryPage = () => {
 
     try {
       setIsDeletingStore(true);
-      await storeService.delete(store.id);
+      await storeService.deleteStore(store.id);
       closeStoreSettings();
       showToast({ type: 'success', message: t('storeSummary.storeRemoveSuccess') });
       const redirectTo =
@@ -1355,7 +1357,7 @@ export const StoreSummaryPage = () => {
 
     try {
       setExportingScenarioFormat(format);
-      const data = await storeService.exportStore(store.id);
+      const data = await storeService.exportStoreData(store.id);
       const baseFileName = `${store.name.replace(/\s+/g, '_')}_${t('storeSummary.exportFileSuffix')}`;
 
       if (format === 'xlsx') {
@@ -1653,7 +1655,7 @@ export const StoreSummaryPage = () => {
         setCloneProgressLabel(label);
       };
 
-      const clonedStore = await storeService.create({
+      const clonedStore = await storeService.createStore({
         organizationId: store.organizationId,
         name,
         site,

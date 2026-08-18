@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { storeService } from '../../services/storeService';
+import * as storeService from '../../repositories/firebase/stores';
 import { Layout } from '../components/Layout';
 import { EnvironmentEvidenceTable } from '../components/environments/EnvironmentEvidenceTable';
 import { EnvironmentSummaryCard } from '../components/environments/EnvironmentSummaryCard';
@@ -66,7 +66,7 @@ export const PublicEnvironmentPage = () => {
 
     const fetchStoreName = async () => {
       try {
-        const store = await storeService.getDetail(environment.storeId);
+        const store = await storeService.getStoreDetail(environment.storeId);
         if (isMounted) {
           setActiveStore(
             store

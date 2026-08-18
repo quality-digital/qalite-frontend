@@ -2,7 +2,7 @@ import {
   User as FirebaseUser,
   GithubAuthProvider,
   GoogleAuthProvider,
-  confirmPasswordReset,
+  confirmPasswordReset as confirmFirebasePasswordReset,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   onIdTokenChanged,
@@ -12,7 +12,7 @@ import {
   signInWithPopup,
   signOut,
   updateProfile as firebaseUpdateProfile,
-  verifyPasswordResetCode,
+  verifyPasswordResetCode as verifyFirebasePasswordResetCode,
 } from 'firebase/auth';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 
@@ -204,27 +204,11 @@ export const logoutUser = async (): Promise<void> => {
 export const sendPasswordReset = (email: string): Promise<void> =>
   sendPasswordResetEmail(firebaseAuth, email);
 
-export const verifyPasswordResetCodeFunction = async (code: string): Promise<string> => {
-  const email = await verifyPasswordResetCode(firebaseAuth, code);
-  return email;
-};
+export const verifyPasswordResetCode = (code: string): Promise<string> =>
+  verifyFirebasePasswordResetCode(firebaseAuth, code);
 
-export const confirmPasswordResetFunction = async (
-  code: string,
-  newPassword: string,
-): Promise<void> => {
-  await confirmPasswordReset(firebaseAuth, code, newPassword);
-};
-
-export const getCurrentUser = async (): Promise<AuthUser | null> => {
-  const user = firebaseAuth.currentUser;
-  if (!user) {
-    return null;
-  }
-
-  const profile = await fetchUserProfile(user.uid);
-  return mapToAuthUser(user, profile);
-};
+export const confirmPasswordReset = (code: string, newPassword: string): Promise<void> =>
+  confirmFirebasePasswordReset(firebaseAuth, code, newPassword);
 
 export const subscribeToAuthChanges = (onChange: (user: AuthUser | null) => void): (() => void) => {
   let unsubscribeProfile: (() => void) | null = null;

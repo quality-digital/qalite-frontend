@@ -10,9 +10,9 @@ import {
   listenToOrganizationsSummary,
   listenToPendingAccessRequestsForOrganization,
 } from '../../repositories/firebase/organizations';
-import { organizationService } from '../../services/organizationService';
-import { storeService } from '../../services/storeService';
-import { userService } from '../../services/userService';
+import * as organizationService from '../../repositories/firebase/organizations';
+import * as storeService from '../../repositories/firebase/stores';
+import * as userService from '../../repositories/firebase/users';
 import { useStoresRealtime } from '../context/StoresRealtimeContext';
 import { useToast } from '../context/ToastContext';
 import { useOrganizationBranding } from '../context/OrganizationBrandingContext';
@@ -237,7 +237,7 @@ export const AdminStoresPage = () => {
       const fetchSuggestions = async () => {
         try {
           setIsSearchingUsers(true);
-          const results = await userService.searchByTerm(searchTerm);
+          const results = await userService.searchUsersByTerm(searchTerm);
           const filteredResults = selectedOrganization
             ? results.filter((user) => !selectedOrganization.memberIds.includes(user.id))
             : results;
@@ -316,10 +316,13 @@ export const AdminStoresPage = () => {
         : '';
       const emailDomain = organizationForm.emailDomain.trim();
       const logoUrl = organizationLogoFile
-        ? await organizationService.uploadLogo(selectedOrganization.id, organizationLogoFile)
+        ? await organizationService.uploadOrganizationLogo(
+            selectedOrganization.id,
+            organizationLogoFile,
+          )
         : undefined;
 
-      await organizationService.update(selectedOrganization.id, {
+      await organizationService.updateOrganization(selectedOrganization.id, {
         name: trimmedName,
         description: (selectedOrganization.description ?? '').trim(),
         ...(logoUrl !== undefined ? { logoUrl } : {}),
@@ -366,7 +369,7 @@ export const AdminStoresPage = () => {
 
     try {
       setIsManagingMembers(true);
-      await organizationService.addUser({
+      await organizationService.addUserToOrganization({
         organizationId: selectedOrganization.id,
         userEmail: trimmedEmail,
       });
@@ -396,7 +399,7 @@ export const AdminStoresPage = () => {
 
     try {
       setIsManagingMembers(true);
-      await organizationService.removeUser({
+      await organizationService.removeUserFromOrganization({
         organizationId: selectedOrganization.id,
         userId: memberUid,
       });
@@ -423,7 +426,7 @@ export const AdminStoresPage = () => {
 
     try {
       setApprovingRequestId(requestId);
-      await organizationService.approveAccessRequest({
+      await organizationService.approveOrganizationAccessRequest({
         organizationId: selectedOrganization.id,
         requestId,
       });
@@ -451,7 +454,7 @@ export const AdminStoresPage = () => {
 
     try {
       setIsSavingOrganization(true);
-      await organizationService.delete(selectedOrganization.id);
+      await organizationService.deleteOrganization(selectedOrganization.id);
       showToast({
         type: 'success',
         message: translation('AdminStoresPage.toast-success-org-removed'),
@@ -502,7 +505,7 @@ export const AdminStoresPage = () => {
       setIsSavingStore(true);
 
       if (editingStore) {
-        await storeService.update(editingStore.id, {
+        await storeService.updateStore(editingStore.id, {
           name: trimmedName,
           site: trimmedSite,
           stage: storeForm.stage,
@@ -514,7 +517,7 @@ export const AdminStoresPage = () => {
           message: translation('storeSummary.storeUpdateSuccess'),
         });
       } else {
-        await storeService.create({
+        await storeService.createStore({
           organizationId,
           name: trimmedName,
           site: trimmedSite,
@@ -549,7 +552,7 @@ export const AdminStoresPage = () => {
 
     try {
       setIsSavingStore(true);
-      await storeService.delete(editingStore.id);
+      await storeService.deleteStore(editingStore.id);
       showToast({ type: 'success', message: translation('storeSummary.storeRemoveSuccess') });
       setStoreDeleteModalOpen(false);
       closeStoreModal();

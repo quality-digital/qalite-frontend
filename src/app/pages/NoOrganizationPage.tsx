@@ -7,7 +7,7 @@ import {
   listenToOrganizationsSummary,
   listenToPendingAccessRequestsByUser,
 } from '../../repositories/firebase/organizations';
-import { organizationService } from '../../services/organizationService';
+import * as organizationService from '../../repositories/firebase/organizations';
 import { useAuth } from '../../controllers/useAuth';
 import { useToast } from '../context/ToastContext';
 import { Layout } from '../components/Layout';
@@ -88,7 +88,7 @@ export const NoOrganizationPage = () => {
 
     try {
       setRequestingOrganizationId(organization.id);
-      await organizationService.requestAccess({
+      await organizationService.requestOrganizationAccess({
         organizationId: organization.id,
         userId: user.uid,
         userEmail: user.email,
@@ -121,7 +121,7 @@ export const NoOrganizationPage = () => {
 
     try {
       setCancelingOrganizationId(organization.id);
-      await organizationService.cancelAccessRequest({
+      await organizationService.cancelOrganizationAccessRequest({
         organizationId: organization.id,
         userId: user.uid,
       });

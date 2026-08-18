@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Environment } from '../models/environment';
-import { environmentService } from '../services/environmentService';
+import * as environmentService from '../repositories/firebase/environments';
 import { useAuth } from './useAuth';
 
 interface UseEnvironmentEngagementResult {
@@ -54,7 +54,7 @@ export const useEnvironmentEngagement = (
       return;
     }
 
-    await environmentService.addUser(environmentId, userId);
+    await environmentService.addEnvironmentUser(environmentId, userId);
     hasJoinedRef.current = true;
   }, [environmentId, isLocked, userId]);
 
@@ -79,7 +79,7 @@ export const useEnvironmentEngagement = (
 
     setIsLeavingEnvironment(true);
     try {
-      await environmentService.removeUser(environmentId, userId);
+      await environmentService.removeEnvironmentUser(environmentId, userId);
       hasJoinedRef.current = false;
       setHasEnteredEnvironment(false);
     } finally {

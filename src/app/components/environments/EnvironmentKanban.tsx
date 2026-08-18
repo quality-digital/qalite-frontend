@@ -9,8 +9,8 @@ import type {
 } from '../../../models/environment';
 import type { Store, StoreScenario, StoreSuite } from '../../../models/store';
 import type { UserSummary } from '../../../models/user';
-import { environmentService } from '../../../services/environmentService';
-import { userService } from '../../../services/userService';
+import * as environmentService from '../../../repositories/firebase/environments';
+import * as userService from '../../../repositories/firebase/users';
 import { useToast } from '../../context/ToastContext';
 import { PaginationControls } from '../PaginationControls';
 import { Modal } from '../Modal';
@@ -118,7 +118,7 @@ export const EnvironmentKanban = ({
 
     const fetchProfiles = async () => {
       try {
-        const profiles = await userService.getSummariesByIds(Array.from(participantIds));
+        const profiles = await userService.getUserSummariesByIds(Array.from(participantIds));
         if (isMounted) {
           const nextMap: Record<string, UserSummary> = {};
           profiles.forEach((profile) => {
@@ -241,7 +241,7 @@ export const EnvironmentKanban = ({
           )
         : (environment.scenarios ?? {});
       const clonedScenarios = cloneScenarioMap(sourceScenarios, environmentColumns);
-      const createdEnvironment = await environmentService.create({
+      const createdEnvironment = await environmentService.createEnvironment({
         identificador: identifier,
         storeId: environment.storeId,
         suiteId: selectedCloneSuite?.id ?? environment.suiteId,

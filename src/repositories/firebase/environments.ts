@@ -10,14 +10,7 @@ import {
   serverTimestamp,
   updateDoc,
   where,
-  orderBy,
-  limit,
-  startAfter,
-  type Query,
-  type QueryDocumentSnapshot,
   type QueryConstraint,
-  type QuerySnapshot,
-  type DocumentData,
 } from 'firebase/firestore';
 
 import type {
@@ -38,9 +31,7 @@ import { ENVIRONMENT_STATUS_LABEL } from '../../config/environmentLabels';
 import { translateEnvironmentOption } from '../../utils/environmentOptions';
 import i18n from '../../config/i18n';
 import { normalizeAutomationEnum, normalizeCriticalityEnum } from '../../utils/scenarioEnums';
-import { getDocsCacheThenServer } from './firestoreCache';
 import { CacheStore } from '../../utils/cache/CacheStore';
-import { fetchWithCache } from '../../utils/cache/cacheFetch';
 import { buildStorageFileName, uploadFileAndGetUrl } from './storage';
 
 const ENVIRONMENTS_COLLECTION = 'environments';
@@ -52,7 +43,6 @@ const ENVIRONMENT_CACHE = new CacheStore({
 });
 const ENVIRONMENT_LIST_CACHE_PREFIX = 'listSummary:';
 const ENVIRONMENT_DETAIL_CACHE_PREFIX = 'detail:';
-const ENVIRONMENT_PAGE_SIZE = 50;
 const invalidateEnvironmentLists = () => {
   ENVIRONMENT_CACHE.invalidatePrefix(ENVIRONMENT_LIST_CACHE_PREFIX);
 };
@@ -351,83 +341,6 @@ export const observeEnvironments = (
       callback([]);
     },
   );
-};
-
-const buildEnvironmentQuery = (filters: EnvironmentRealtimeFilters) => {
-  const constraints: QueryConstraint[] = [];
-
-  if (filters.storeId) {
-    constraints.push(where('loja', '==', filters.storeId));
-  }
-
-  return constraints.length > 0
-    ? query(environmentsCollection, ...constraints, orderBy('createdAt', 'desc'))
-    : query(environmentsCollection, orderBy('createdAt', 'desc'));
-};
-
-const buildEnvironmentListKey = (filters: EnvironmentRealtimeFilters) =>
-  `${ENVIRONMENT_LIST_CACHE_PREFIX}${filters.storeId ?? 'all'}`;
-
-const listEnvironmentsFromServer = async (
-  filters: EnvironmentRealtimeFilters,
-): Promise<Environment[]> => {
-  try {
-    const environmentsQuery = buildEnvironmentQuery(filters);
-    const environments: Environment[] = [];
-    let lastDoc: QueryDocumentSnapshot | null = null;
-    let hasMore = true;
-
-    while (hasMore) {
-      const pageQuery: Query<DocumentData> = lastDoc
-        ? query(environmentsQuery, startAfter(lastDoc), limit(ENVIRONMENT_PAGE_SIZE))
-        : query(environmentsQuery, limit(ENVIRONMENT_PAGE_SIZE));
-      const snapshot: QuerySnapshot<DocumentData> = await getDocsCacheThenServer(pageQuery);
-
-      snapshot.docs.forEach((docSnapshot: QueryDocumentSnapshot<DocumentData>) => {
-        environments.push(
-          normalizeEnvironment(
-            docSnapshot.id,
-            docSnapshot.data({ serverTimestamps: 'estimate' }) ?? {},
-          ),
-        );
-      });
-
-      lastDoc = snapshot.docs[snapshot.docs.length - 1] ?? null;
-      hasMore = Boolean(lastDoc && snapshot.size === ENVIRONMENT_PAGE_SIZE);
-    }
-
-    return environments;
-  } catch (error) {
-    console.error(error);
-    const fallbackQuery = filters.storeId
-      ? query(environmentsCollection, where('loja', '==', filters.storeId))
-      : environmentsCollection;
-    const snapshot = await getDocsCacheThenServer(fallbackQuery);
-    return snapshot.docs
-      .map((docSnapshot) =>
-        normalizeEnvironment(
-          docSnapshot.id,
-          docSnapshot.data({ serverTimestamps: 'estimate' }) ?? {},
-        ),
-      )
-      .sort((a, b) => {
-        const aDate = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-        const bDate = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-        return bDate - aDate;
-      });
-  }
-};
-
-export const listEnvironmentsSummary = async (
-  filters: EnvironmentRealtimeFilters,
-): Promise<Environment[]> => {
-  const cacheKey = buildEnvironmentListKey(filters);
-  return fetchWithCache({
-    cache: ENVIRONMENT_CACHE,
-    key: cacheKey,
-    fetcher: () => listEnvironmentsFromServer(filters),
-    fallback: [],
-  });
 };
 
 export const getEnvironmentCached = (environmentId: string): Environment | null => {
