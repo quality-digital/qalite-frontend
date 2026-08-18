@@ -85,40 +85,26 @@ Não há, atualmente, uma suíte automatizada de testes unitários ou de integra
 ```text
 public/                         # Assets servidos sem transformação
 src/
-├── domain/
-│   ├── entities/              # Tipos e contratos do domínio
-│   └── repositories/          # Interfaces de persistência e integrações
-├── infrastructure/
-│   ├── cache/                 # Cache local reutilizável
-│   ├── database/              # Inicialização do Firebase
-│   ├── external/              # Operações Firebase e integrações externas
-│   ├── repositories/          # Implementações dos contratos do domínio
-│   └── services/              # Pontos de acesso usados pela apresentação
-├── lib/                       # Inicialização de bibliotecas globais
-├── locales/                   # Catálogos de tradução pt/en
-├── presentation/
-│   ├── components/            # Componentes reutilizáveis
-│   ├── constants/             # Opções exclusivas da interface
-│   ├── context/               # Contextos React e estado compartilhado
-│   ├── hooks/                 # Hooks de apresentação
-│   ├── pages/                 # Páginas carregadas pelas rotas
-│   ├── providers/             # Composição de providers
-│   ├── routes/                # Rotas públicas e protegidas
-│   ├── styles/                # Estilos globais
-│   └── utils/                 # Utilitários exclusivos da interface
-├── shared/                    # Configurações, erros e utilitários transversais
-├── types/                     # Declarações TypeScript de terceiros
-└── utils/                     # Utilitários de aplicação carregados sob demanda
+├── controllers/                # Entrada, saída e orquestração dos fluxos da interface
+├── services/                   # Regras de negócio e casos de uso
+├── repositories/              # Contratos e acesso ao Firebase/serviços externos
+├── models/                    # Tipos, entidades e declarações TypeScript
+├── routes/                    # Definição das rotas da aplicação
+├── middlewares/               # Autenticação, autorização e proteção de rotas
+├── utils/                     # Funções auxiliares realmente compartilhadas
+├── config/                    # Configuração e inicialização do Firebase e bibliotecas
+└── app/                       # Inicialização, páginas, componentes e estado da aplicação
 ```
 
 ### Fluxo entre camadas
 
-1. Páginas, componentes e hooks consomem os módulos de `infrastructure/services`.
-2. Os services expõem implementações de repositórios sem acoplar a apresentação aos detalhes de criação dessas implementações.
-3. Os repositórios implementam os contratos definidos em `domain/repositories`.
-4. Acesso direto a Firebase deve permanecer em `infrastructure/database`, `infrastructure/external` ou `infrastructure/repositories`.
+1. As rotas encaminham a navegação para as páginas em `app`, aplicando os middlewares necessários.
+2. Páginas e componentes usam os controllers para coordenar entrada, saída e estado da interface.
+3. Controllers e componentes consomem os services, que expõem os casos de uso da aplicação.
+4. Os services dependem dos contratos e implementações em `repositories`; o acesso direto ao Firebase permanece nessa camada.
+5. Tipos e entidades compartilhados ficam em `models`, enquanto inicializações globais ficam em `config`.
 
-Ao criar funcionalidades, preserve esse sentido de dependência: domínio não deve importar apresentação nem infraestrutura.
+Ao criar funcionalidades, preserve esse sentido de dependência e mantenha detalhes de persistência fora da interface.
 
 ### Dependências e manutenção
 
@@ -126,25 +112,25 @@ Ao criar funcionalidades, preserve esse sentido de dependência: domínio não d
 - Dependências de execução pertencem a `dependencies`; ferramentas usadas apenas no desenvolvimento, build ou validação pertencem a `devDependencies`.
 - Prefira importar diretamente do pacote que fornece a API. Não dependa acidentalmente de dependências transitivas.
 - Ao remover uma funcionalidade, remova no mesmo PR seus imports, tipos, traduções, estilos, assets, variáveis de ambiente e dependências exclusivas.
-- Mantenha contratos compartilhados em `src/domain/entities` em vez de redeclarar payloads equivalentes na infraestrutura.
+- Mantenha contratos compartilhados em `src/models` em vez de redeclarar payloads equivalentes na infraestrutura.
 - Depois de alterar dependências, use `npm install` para atualizar `package-lock.json` e valide uma instalação limpa com `npm ci`.
 
 ## Rotas e carregamento
 
-As páginas são carregadas sob demanda em `src/presentation/routes/AppRoutes.tsx`. Rotas autenticadas usam `ProtectedRoute`; rotas administrativas também passam por `RoleProtectedRoute`. Providers públicos e autenticados são separados para evitar inicializar estado privado em páginas públicas.
+As páginas são carregadas sob demanda em `src/routes/AppRoutes.tsx`. Rotas autenticadas usam `ProtectedRoute`; rotas administrativas também passam por `RoleProtectedRoute`. Providers públicos e autenticados são separados para evitar inicializar estado privado em páginas públicas.
 
 Módulos pesados e usados apenas após uma ação, como exportação para Excel, também devem usar `import()` dinâmico para não aumentar o carregamento inicial das páginas.
 
 ## Internacionalização
 
 - Todo texto visível deve usar chaves do i18next.
-- Ao adicionar ou alterar uma chave, atualize `src/locales/pt.json` e `src/locales/en.json` no mesmo pull request.
+- Ao adicionar ou alterar uma chave, atualize `src/app/locales/pt.json` e `src/app/locales/en.json` no mesmo pull request.
 - Evite duplicar traduções equivalentes; procure uma chave existente antes de criar outra.
 - Mensagens que dependem de pluralização ou valores devem usar parâmetros do i18next.
 
 ## Estilos e componentes
 
-- Reutilize componentes de `src/presentation/components` antes de criar variações locais.
+- Reutilize componentes de `src/app/components` antes de criar variações locais.
 - O projeto ainda usa um stylesheet global; prefira nomes de classe específicos e consistentes para evitar colisões.
 - Remova a regra CSS junto com o componente ou estado visual que deixou de usá-la.
 - Preserve os temas claro e escuro, responsividade e suporte a `prefers-reduced-motion`.
