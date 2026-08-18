@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Environment } from '../../../models/environment';
-import { environmentService } from '../../../services/environmentService';
+import * as environmentService from '../../../repositories/firebase/environments';
 import { Button } from '../Button';
 import { Modal } from '../Modal';
 import { TrashIcon } from '../icons';
@@ -33,7 +33,7 @@ export const DeleteEnvironmentModal = ({
     setError(null);
     setIsDeleting(true);
     try {
-      await environmentService.delete(environment.id);
+      await environmentService.deleteEnvironment(environment.id);
       onDeleted?.();
       onClose();
     } catch (err) {

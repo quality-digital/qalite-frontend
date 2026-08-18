@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import type { EnvironmentScenarioPlatform, EnvironmentScenarioStatus } from '../models/environment';
-import { environmentService } from '../services/environmentService';
+import * as environmentService from '../repositories/firebase/environments';
 
 export const useScenarioEvidence = (environmentId: string | null | undefined) => {
   const [isUpdating, setIsUpdating] = useState(false);

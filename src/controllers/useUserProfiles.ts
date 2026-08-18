@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { UserSummary } from '../models/user';
-import { userService } from '../services/userService';
+import * as userService from '../repositories/firebase/users';
 
 export const useUserProfiles = (userIds: string[]) => {
   const [profiles, setProfiles] = useState<UserSummary[]>([]);
@@ -20,7 +20,7 @@ export const useUserProfiles = (userIds: string[]) => {
 
     const fetchProfiles = async () => {
       try {
-        const summaries = await userService.getSummariesByIds(uniqueIds);
+        const summaries = await userService.getUserSummariesByIds(uniqueIds);
         if (isMounted) {
           setProfiles(summaries);
         }

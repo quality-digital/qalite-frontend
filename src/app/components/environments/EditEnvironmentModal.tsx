@@ -6,7 +6,7 @@ import type {
   UpdateEnvironmentInput,
 } from '../../../models/environment';
 import type { StoreScenario, StoreSuite } from '../../../models/store';
-import { environmentService } from '../../../services/environmentService';
+import * as environmentService from '../../../repositories/firebase/environments';
 import { getScenarioPlatformStatuses } from '../../../repositories/firebase/environments';
 import { Button } from '../Button';
 import { Modal } from '../Modal';
@@ -175,7 +175,7 @@ export const EditEnvironmentModal = ({
     setIsSubmitting(true);
 
     try {
-      await environmentService.update(environment.id, payload);
+      await environmentService.updateEnvironment(environment.id, payload);
       onClose();
     } catch (error) {
       console.error(error);

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Environment, EnvironmentScenario } from '../../../models/environment';
 import type { Store, StoreScenario, StoreSuite } from '../../../models/store';
-import { environmentService } from '../../../services/environmentService';
+import * as environmentService from '../../../repositories/firebase/environments';
 import { Button } from '../Button';
 import { SaveIcon } from '../icons';
 import { SelectInput } from '../SelectInput';
@@ -213,7 +213,7 @@ export const CreateEnvironmentCard = ({
 
       const timeTracking = { start: null, end: null, totalMs: 0 };
 
-      const createdEnvironment = await environmentService.create({
+      const createdEnvironment = await environmentService.createEnvironment({
         identificador: identificador.trim(),
         storeId,
         suiteId: selectedSuite?.id ?? null,

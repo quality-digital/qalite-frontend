@@ -12,12 +12,7 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  startAfter,
   orderBy,
-  type Query,
-  type QueryDocumentSnapshot,
-  type QuerySnapshot,
-  type DocumentData,
   type Unsubscribe,
   where,
   updateDoc,
@@ -58,7 +53,6 @@ const ORGANIZATION_CACHE = new CacheStore({
 });
 const ORGANIZATION_LIST_CACHE_KEY = 'listSummary';
 const ORGANIZATION_DETAIL_CACHE_PREFIX = 'detail:';
-const ORGANIZATION_PAGE_SIZE = 50;
 const PENDING_ACCESS_STATUS = 'pending';
 
 const organizationsCollection = collection(firebaseFirestore, ORGANIZATIONS_COLLECTION);
@@ -116,43 +110,6 @@ const listPendingAccessRequests = async (
     .sort(
       (first, second) => (second.createdAt?.getTime() ?? 0) - (first.createdAt?.getTime() ?? 0),
     );
-};
-
-const listOrganizationsFromServer = async (): Promise<Organization[]> => {
-  const organizations: Organization[] = [];
-  let lastDoc: QueryDocumentSnapshot | null = null;
-  let hasMore = true;
-
-  while (hasMore) {
-    const pageQuery: Query<DocumentData> = lastDoc
-      ? query(
-          organizationsCollection,
-          orderBy('name'),
-          startAfter(lastDoc),
-          limit(ORGANIZATION_PAGE_SIZE),
-        )
-      : query(organizationsCollection, orderBy('name'), limit(ORGANIZATION_PAGE_SIZE));
-
-    const snapshot: QuerySnapshot<DocumentData> = await getDocsCacheThenServer(pageQuery);
-    const pageItems = snapshot.docs.map((docSnapshot: QueryDocumentSnapshot<DocumentData>) =>
-      mapOrganizationSummary(docSnapshot.id, docSnapshot.data({ serverTimestamps: 'estimate' })),
-    );
-
-    organizations.push(...pageItems);
-    lastDoc = snapshot.docs[snapshot.docs.length - 1] ?? null;
-    hasMore = Boolean(lastDoc && snapshot.size === ORGANIZATION_PAGE_SIZE);
-  }
-
-  return organizations;
-};
-
-export const listOrganizationsSummary = async (): Promise<Organization[]> => {
-  return fetchWithCache({
-    cache: ORGANIZATION_CACHE,
-    key: ORGANIZATION_LIST_CACHE_KEY,
-    fetcher: listOrganizationsFromServer,
-    fallback: [],
-  });
 };
 
 export const listenToOrganizationsSummary = (
@@ -657,29 +614,6 @@ export const approveOrganizationAccessRequest = async (payload: {
   ORGANIZATION_CACHE.invalidatePrefix(`${ORGANIZATION_LIST_CACHE_KEY}`);
   ORGANIZATION_CACHE.remove(`${ORGANIZATION_DETAIL_CACHE_PREFIX}${payload.organizationId}`);
   return member;
-};
-
-export const getUserOrganization = async (userId: string): Promise<Organization | null> => {
-  const userRef = doc(firebaseFirestore, USERS_COLLECTION, userId);
-  try {
-    const userSnapshot = await getDocCacheThenServer(userRef);
-
-    if (!userSnapshot.exists()) {
-      return null;
-    }
-
-    const organizationId =
-      (userSnapshot.data({ serverTimestamps: 'estimate' })?.organizationId as string | null) ??
-      null;
-    if (!organizationId) {
-      return null;
-    }
-
-    return getOrganizationDetail(organizationId);
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
 };
 
 export const listenToPendingAccessRequestsByUser = (

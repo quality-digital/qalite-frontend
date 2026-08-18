@@ -10,9 +10,9 @@ import type {
 } from '../../models/environment';
 import type { UserSummary } from '../../models/user';
 import type { SlackTaskSummaryPayload } from '../../repositories/firebase/slack';
-import { environmentService } from '../../services/environmentService';
-import { storeService } from '../../services/storeService';
-import { slackService } from '../../services/slackService';
+import * as environmentService from '../../repositories/firebase/environments';
+import * as storeService from '../../repositories/firebase/stores';
+import * as slackService from '../../repositories/firebase/slack';
 import { BackButton } from '../components/BackButton';
 import { Button } from '../components/Button';
 import { TextInput } from '../components/TextInput';
@@ -332,7 +332,7 @@ export const EnvironmentPage = () => {
       }
       try {
         setIsInvitingUserId(userId);
-        await environmentService.addUser(environment.id, userId);
+        await environmentService.addEnvironmentUser(environment.id, userId);
         showToast({ type: 'success', message: translation('environment.inviteSent') });
       } catch (error) {
         console.error(error);
@@ -403,7 +403,7 @@ export const EnvironmentPage = () => {
 
     const fetchStoreName = async () => {
       try {
-        const store = await storeService.getDetail(environment.storeId);
+        const store = await storeService.getStoreDetail(environment.storeId);
         if (isMounted) {
           const resolvedStoreName = store?.name?.trim() || '';
           setStoreName(resolvedStoreName);
@@ -464,7 +464,7 @@ export const EnvironmentPage = () => {
         slackWebhookUrl,
       );
 
-      await slackService.sendTaskSummary(payload);
+      await slackService.sendEnvironmentSummaryToSlack(payload);
     } catch (error) {
       console.error(error);
     } finally {
@@ -492,7 +492,7 @@ export const EnvironmentPage = () => {
       }
 
       try {
-        await environmentService.transitionStatus({
+        await environmentService.transitionEnvironmentStatus({
           environment,
           targetStatus: target,
           currentUserId: user?.uid ?? null,
@@ -559,7 +559,7 @@ export const EnvironmentPage = () => {
       return acc;
     }, {});
 
-    await environmentService.update(environment.id, {
+    await environmentService.updateEnvironment(environment.id, {
       scenarios: updatedScenarios,
     });
   }, [environment]);
@@ -613,7 +613,7 @@ export const EnvironmentPage = () => {
     const shareLanguage = i18n.language ?? 'en';
     if (!environment.publicShareLanguage) {
       try {
-        await environmentService.update(environment.id, {
+        await environmentService.updateEnvironment(environment.id, {
           publicShareLanguage: shareLanguage,
         });
       } catch (error) {

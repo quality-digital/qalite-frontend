@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Organization } from '../../models/organization';
 import { listenToOrganizationsSummary } from '../../repositories/firebase/organizations';
-import { organizationService } from '../../services/organizationService';
+import * as organizationService from '../../repositories/firebase/organizations';
 import { Layout } from '../components/Layout';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
@@ -97,14 +97,17 @@ export const AdminOrganizationsPage = () => {
 
     try {
       setIsSaving(true);
-      const newOrganization = await organizationService.create({
+      const newOrganization = await organizationService.createOrganization({
         name: trimmedName,
         description: createFormState.description.trim(),
       });
 
       if (logoFile) {
-        const logoUrl = await organizationService.uploadLogo(newOrganization.id, logoFile);
-        await organizationService.update(newOrganization.id, {
+        const logoUrl = await organizationService.uploadOrganizationLogo(
+          newOrganization.id,
+          logoFile,
+        );
+        await organizationService.updateOrganization(newOrganization.id, {
           name: trimmedName,
           description: createFormState.description.trim(),
           logoUrl,

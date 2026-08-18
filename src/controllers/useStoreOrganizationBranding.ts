@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import type { Organization } from '../models/organization';
-import { organizationService } from '../services/organizationService';
-import { storeService } from '../services/storeService';
+import * as organizationService from '../repositories/firebase/organizations';
+import * as storeService from '../repositories/firebase/stores';
 
 export const useStoreOrganizationBranding = (storeId: string | null | undefined) => {
   const [organization, setOrganization] = useState<Organization | null>(null);
@@ -22,7 +22,7 @@ export const useStoreOrganizationBranding = (storeId: string | null | undefined)
 
       setIsLoading(true);
       try {
-        const store = await storeService.getDetail(storeId);
+        const store = await storeService.getStoreDetail(storeId);
 
         if (!store?.organizationId) {
           if (isMounted) {
@@ -31,7 +31,7 @@ export const useStoreOrganizationBranding = (storeId: string | null | undefined)
           return;
         }
 
-        const org = await organizationService.getDetail(store.organizationId);
+        const org = await organizationService.getOrganizationDetail(store.organizationId);
         if (isMounted) {
           setOrganization(org);
         }

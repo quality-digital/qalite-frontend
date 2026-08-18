@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Environment, EnvironmentStatus } from '../models/environment';
-import { environmentService } from '../services/environmentService';
+import * as environmentService from '../repositories/firebase/environments';
 
 interface StatusCounts extends Record<EnvironmentStatus, number> {
   total: number;
@@ -35,7 +35,7 @@ export const useStoreEnvironments = (
     }
 
     setIsLoading(true);
-    const unsubscribe = environmentService.observeAll({ storeId }, (list) => {
+    const unsubscribe = environmentService.observeEnvironments({ storeId }, (list) => {
       setEnvironments(list);
       setIsLoading(false);
     });

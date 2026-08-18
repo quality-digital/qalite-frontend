@@ -10,7 +10,7 @@ import {
 
 import { useTranslation } from 'react-i18next';
 
-import { authService } from '../../services/authService';
+import * as authService from '../../repositories/firebase/auth';
 import type { AuthUser, Role, UpdateProfilePayload } from '../../models/auth';
 import { DEFAULT_ROLE } from '../../models/auth';
 import { mapFirebaseError } from '../../utils/errors/firebaseErrors';
@@ -106,7 +106,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signOutSilently = useCallback(async () => {
     try {
-      await authService.logout();
+      await authService.logoutUser();
     } catch {
       return;
     }
@@ -114,7 +114,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const authenticatedUser = await runAuthAction(() => authService.login({ email, password }));
+      const authenticatedUser = await runAuthAction(() =>
+        authService.loginUser({ email, password }),
+      );
 
       if (!authenticatedUser.isEmailVerified) {
         const message = translation('registerPage.emailNotVerified');
@@ -167,7 +169,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const register = useCallback(
     async (input: { email: string; password: string; displayName: string }) => {
       const registeredUser = await runAuthAction(() =>
-        authService.register({
+        authService.registerUser({
           ...input,
           role: DEFAULT_ROLE,
         }),
@@ -192,7 +194,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = useCallback(
     () =>
-      runAuthAction(() => authService.logout(), {
+      runAuthAction(() => authService.logoutUser(), {
         onSuccess: () => setUser(null),
         successMessage: translation('registerPage.logoutSuccess'),
       }),
@@ -224,7 +226,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const updateProfile = useCallback(
     (payload: UpdateProfilePayload) =>
-      runAuthAction(() => authService.updateProfile(payload), {
+      runAuthAction(() => authService.updateUserProfile(payload), {
         onSuccess: (updated) => setUser(updated),
         successMessage: translation('registerPage.updateProfileSuccess'),
       }),
