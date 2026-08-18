@@ -1,6 +1,5 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
 
 import { ProtectedRoute, RoleProtectedRoute } from '../middlewares/ProtectedRoute';
 import { AppProviders, PublicAppProviders } from '../app/providers/AppProviders';

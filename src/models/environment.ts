@@ -81,9 +81,3 @@ export type UpdateEnvironmentInput = Partial<Omit<Environment, 'id'>>;
 export interface EnvironmentRealtimeFilters {
   storeId?: string;
 }
-
-export interface TransitionEnvironmentStatusParams {
-  environment: Environment;
-  targetStatus: EnvironmentStatus;
-  currentUserId?: string | null;
-}

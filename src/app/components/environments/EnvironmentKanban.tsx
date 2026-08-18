@@ -180,15 +180,11 @@ export const EnvironmentKanban = ({
         }
 
         const matchingSuite = suites.find((suite) => {
-          if (suite.scenarioIds.length === 0) {
-            return false;
-          }
-
-          if (suite.scenarioIds.length !== scenarioIds.length) {
-            return false;
-          }
-
-          return suite.scenarioIds.every((scenarioId) => scenarioIds.includes(scenarioId));
+          return (
+            suite.scenarioIds.length > 0 &&
+            suite.scenarioIds.length === scenarioIds.length &&
+            suite.scenarioIds.every((scenarioId) => scenarioIds.includes(scenarioId))
+          );
         });
 
         acc[environment.id] = matchingSuite?.name ?? null;

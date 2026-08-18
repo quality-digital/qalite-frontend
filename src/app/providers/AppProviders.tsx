@@ -8,7 +8,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { ToastProvider } from '../context/ToastContext';
 import { UserPreferencesProvider } from '../context/UserPreferencesContext';
 
-const BaseProviders = ({ children }: { children: ReactNode }) => (
+export const PublicAppProviders = ({ children }: { children: ReactNode }) => (
   <ThemeProvider>
     <ToastProvider>
       <AuthProvider>
@@ -18,16 +18,12 @@ const BaseProviders = ({ children }: { children: ReactNode }) => (
   </ThemeProvider>
 );
 
-export const PublicAppProviders = ({ children }: { children: ReactNode }) => (
-  <BaseProviders>{children}</BaseProviders>
-);
-
 export const AppProviders = ({ children }: { children: ReactNode }) => (
-  <BaseProviders>
+  <PublicAppProviders>
     <AdminAccessRequestsNotificationsProvider>
       <UserPreferencesProvider>
         <StoresRealtimeProvider>{children}</StoresRealtimeProvider>
       </UserPreferencesProvider>
     </AdminAccessRequestsNotificationsProvider>
-  </BaseProviders>
+  </PublicAppProviders>
 );
