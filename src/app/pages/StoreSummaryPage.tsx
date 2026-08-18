@@ -166,14 +166,12 @@ const translateBddKeywords = (bdd: string, locale: string) => {
 
 const filterScenarios = (list: StoreScenario[], filters: ScenarioFilters) => {
   const searchValue = filters.search.trim().toLowerCase();
-  const filtered = list.filter((scenario) => {
+  return list.filter((scenario) => {
     const matchesSearch = !searchValue || scenario.title.toLowerCase().includes(searchValue);
     const matchesCategory = !filters.category || scenario.category === filters.category;
     const matchesCriticality = !filters.criticality || scenario.criticality === filters.criticality;
     return matchesSearch && matchesCategory && matchesCriticality;
   });
-
-  return filtered;
 };
 
 export const StoreSummaryPage = () => {

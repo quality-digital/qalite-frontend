@@ -254,9 +254,7 @@ export const EnvironmentPage = () => {
     invitePage * invitePageSize,
   );
   const hasIncompleteScenarios = useMemo(() => {
-    if (!environment) {
-      return false;
-    }
+    if (!environment) return false;
 
     const columns = getEnvironmentColumns(environment);
 
